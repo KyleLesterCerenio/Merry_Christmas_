@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Little Christmas Journal — For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <!-- film reels behind the book -->
+  <div class="rail left"><div class="reel up"></div><div class="perf"></div><div class="sheen"></div></div>
+  <div class="rail right"><div class="reel down"></div><div class="perf"></div><div class="sheen"></div></div>
+
+  <!-- christmas decorations (behind the book) -->
+  <div class="decor" aria-hidden="true">
+
+    <!-- soft winter moon -->
+    <div class="moon"></div>
+
+    <!-- string of twinkling lights across the top -->
+    <svg class="garland" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMin meet">
+      <path class="wire" fill="none" stroke="#1f4d38" stroke-width="2.4"
+        d="M0 14 Q100 74 200 14 Q300 74 400 14 Q500 74 600 14 Q700 74 800 14 Q900 74 1000 14 Q1100 74 1200 14"/>
+      <g class="bulbs">
+        <circle cx="100" cy="46" r="8" fill="#ffd166"/>
+        <circle cx="200" cy="18" r="6" fill="#e2575f"/>
+        <circle cx="300" cy="46" r="8" fill="#6fcf8f"/>
+        <circle cx="400" cy="18" r="6" fill="#ffd166"/>
+        <circle cx="500" cy="46" r="8" fill="#e2575f"/>
+        <circle cx="600" cy="18" r="6" fill="#6fcf8f"/>
+        <circle cx="700" cy="46" r="8" fill="#ffd166"/>
+        <circle cx="800" cy="18" r="6" fill="#e2575f"/>
+        <circle cx="900" cy="46" r="8" fill="#6fcf8f"/>
+        <circle cx="1000" cy="18" r="6" fill="#ffd166"/>
+        <circle cx="1100" cy="46" r="8" fill="#e2575f"/>
+      </g>
+    </svg>
+
+    <!-- frosted pine trees (bottom-right) -->
+    <svg class="trees" viewBox="0 0 180 170">
+      <defs>
+        <g id="xtree">
+          <rect x="-5" y="92" width="10" height="22" fill="#5a3a1e"/>
+          <polygon points="0,0 28,44 -28,44" fill="#1f4d38"/>
+          <polygon points="0,30 36,80 -36,80" fill="#235e44"/>
+          <polygon points="0,60 44,114 -44,114" fill="#1f4d38"/>
+          <polygon points="0,0 11,18 -11,18" fill="#eef4ff" fill-opacity=".92"/>
+          <polygon points="0,30 15,52 -15,52" fill="#eef4ff" fill-opacity=".82"/>
+          <polygon points="0,60 18,82 -18,82" fill="#eef4ff" fill-opacity=".78"/>
+          <path d="M0 -15 l3 9 9 0 -7 6 3 9 -8 -5 -8 5 3 -9 -7 -6 9 0 z" fill="#ffd166"/>
+        </g>
+      </defs>
+      <ellipse cx="92" cy="160" rx="78" ry="9" fill="#0a1026" fill-opacity=".4"/>
+      <use href="#xtree" transform="translate(120,54) scale(.68)"/>
+      <use href="#xtree" transform="translate(50,20)"/>
+    </svg>
+
+    <!-- the snowman (bottom-left) -->
+    <svg class="snowman" viewBox="0 0 140 196">
+      <ellipse cx="70" cy="186" rx="50" ry="8" fill="#0a1026" fill-opacity=".4"/>
+      <circle cx="70" cy="150" r="34" fill="#f2f6ff"/>
+      <circle cx="70" cy="104" r="26" fill="#f6f9ff"/>
+      <circle cx="70" cy="64" r="19" fill="#fbfdff"/>
+      <!-- twig arms -->
+      <path d="M45 100 L14 84 M22 84 L14 84 L17 74" stroke="#7a4a24" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M95 100 L126 84 M118 84 L126 84 L123 74" stroke="#7a4a24" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- coal buttons -->
+      <circle cx="70" cy="96" r="2.4" fill="#33383a"/>
+      <circle cx="70" cy="108" r="2.4" fill="#33383a"/>
+      <circle cx="70" cy="120" r="2.4" fill="#33383a"/>
+      <!-- scarf -->
+      <path d="M52 80 Q70 93 88 80 L88 87 Q70 100 52 87 Z" fill="#c0392b"/>
+      <path d="M80 86 L87 114 L73 114 Z" fill="#c0392b"/>
+      <rect x="73" y="110" width="14" height="6" rx="2" fill="#a62f3b"/>
+      <!-- eyes -->
+      <circle cx="63" cy="60" r="2.6" fill="#2a2a2a"/>
+      <circle cx="77" cy="60" r="2.6" fill="#2a2a2a"/>
+      <!-- carrot nose -->
+      <path d="M70 64 L92 68 L70 72 Z" fill="#e8820c"/>
+      <!-- coal smile -->
+      <circle cx="61" cy="70" r="1.3" fill="#2a2a2a"/>
+      <circle cx="65.5" cy="73" r="1.3" fill="#2a2a2a"/>
+      <circle cx="70" cy="74" r="1.3" fill="#2a2a2a"/>
+      <circle cx="74.5" cy="73" r="1.3" fill="#2a2a2a"/>
+      <circle cx="79" cy="70" r="1.3" fill="#2a2a2a"/>
+      <!-- hat -->
+      <rect x="47" y="41" width="46" height="6" rx="3" fill="#1f4d38"/>
+      <rect x="55" y="17" width="30" height="25" rx="4" fill="#1f4d38"/>
+      <rect x="55" y="33" width="30" height="7" fill="#a62f3b"/>
+      <circle cx="70" cy="17" r="4" fill="#eef4ff"/>
+    </svg>
+
+    <!-- snowy ground -->
+    <div class="snowdrift"></div>
+  </div>
+
+  <!-- tap-to-open letter: the envelope in the snow -->
+  <button class="letter-trigger" id="letterBtn" aria-label="open the letter">
+    <svg viewBox="0 0 120 84" aria-hidden="true">
+      <rect x="6" y="20" width="108" height="58" rx="6" fill="#f3e6c6" stroke="#cbb27e" stroke-width="2"/>
+      <path d="M6 24 L60 56 L114 24" fill="none" stroke="#cbb27e" stroke-width="2"/>
+      <path d="M6 22 L60 2 L114 22 L60 44 Z" fill="#efe0bd" stroke="#cbb27e" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="60" cy="30" r="10" fill="#a62f3b" stroke="#7f2029" stroke-width="1.5"/>
+      <text x="60" y="34" text-anchor="middle" font-size="11" fill="#f3d9b0" font-family="serif">♥</text>
+    </svg>
+  </button>
+
+  <!-- the 3D book: 6 leaves, each with a front + back face -->
+  <div class="stage">
+    <div class="book" id="book">
+
+      <!-- thick-book page edges (depth under the leaves) -->
+      <div class="textblock left"></div>
+      <div class="textblock right"></div>
+
+      <!-- LEAF 0 : cover / note -->
+      <div class="leaf">
+        <div class="face front cover">
+          <span class="snowflake-ico">❄</span>
+          <div class="eyebrow" id="coverEyebrow">Merry Christmas · 2026</div>
+          <h1 class="cover-title" id="coverTitle">A Little<br>Christmas Journal</h1>
+          <div class="cover-sub" id="coverSubtitle">a picture journal</div>
+          <div class="cover-made" id="coverMadeFor">made with love, just for</div>
+          <h2 class="cover-name" id="coverName">Her Name</h2>
+          <div class="open-cue" id="coverCue">tap to open →</div>
+        </div>
+        <div class="face back">
+          <div class="eyebrow" id="noteLabel">a little note</div>
+          <div class="divider"></div>
+          <p class="body hand" id="noteText">...</p>
+        </div>
+      </div>
+
+      <!-- LEAF 1 : how it started / little moments -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="kicker" id="hsKicker">how it started</div>
+          <div class="photo big" data-photo="heartopia/how it started">
+            <span class="hint">add <b>heartopia/how it started.jpg</b></span>
+            <span class="tag" id="hsTag">the first photo of us</span>
+          </div>
+          <p class="cap" id="hsCaption">I still remember this day. ✨</p>
+        </div>
+        <div class="face back">
+          <div class="kicker" id="lmKicker">the little moments</div>
+          <div class="minigrid" id="lmGrid"></div>
+          <p class="cap" id="lmCaption">the ordinary days are my favorite.</p>
+        </div>
+      </div>
+
+      <!-- LEAF 2 : a memory / my favorite -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="eyebrow" id="memLabel">a memory</div>
+          <div class="divider"></div>
+          <p class="body hand" id="memText">...</p>
+        </div>
+        <div class="face back">
+          <div class="kicker" id="favKicker">my favorite</div>
+          <div class="duo">
+            <div class="photo" data-photo="heartopia/page3/photo12"><span class="hint">photo12</span></div>
+            <div class="photo" data-photo="heartopia/page3/photo13"><span class="hint">photo13</span></div>
+          </div>
+          <p class="cap" id="favCaption">something about this one just feels like you.</p>
+        </div>
+      </div>
+
+      <!-- LEAF 3 : things I love / her (full photo) -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="kicker" id="lovesTitle">things that remind me of you</div>
+          <div class="divider"></div>
+          <ul class="loves" id="lovesList"></ul>
+        </div>
+        <div class="face back">
+          <div class="minigrid" id="herGrid"></div>
+        </div>
+      </div>
+
+      <!-- LEAF 4 : her (photo grid) / closing -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="minigrid" id="herGrid2"></div>
+        </div>
+        <div class="face back">
+          <span class="snowflake-ico" style="font-size:clamp(26px,5vmin,34px)">❄</span>
+          <h1 class="script" id="closeTitle" style="font-size:clamp(30px,7vmin,54px);margin:8px 0">Merry Christmas</h1>
+          <p class="body" id="closeBody">Thank you for being one of the best parts of my year.</p>
+        </div>
+      </div>
+
+      <!-- LEAF 5 : back cover / blank -->
+      <div class="leaf">
+        <div class="face front photopage">
+          <div class="photo full" data-photo="last page/IMG_20261224_134241_0420">
+            <span class="hint">add the last-page photo</span>
+          </div>
+        </div>
+        <div class="face back"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="previous page">‹</button>
+    <div class="counter" id="counter">Cover</div>
+    <button class="arrow" id="next" aria-label="next page">›</button>
+  </div>
+
+  <!-- fullscreen letter overlay -->
+  <div class="letter-overlay" id="letterOverlay" aria-hidden="true">
+    <div class="letter-stage">
+      <div class="env-graphic" aria-hidden="true">
+        <div class="env-pocket"></div>
+        <div class="env-flap"></div>
+      </div>
+      <article class="paper" role="document">
+        <div class="paper-inner">
+          <div class="l-to" id="letterTo">My dearest,</div>
+          <div class="l-divider"></div>
+          <p class="l-body" id="letterBody">...</p>
+          <div class="l-sign" id="letterSign">— me</div>
+        </div>
+      </article>
+    </div>
+    <button class="letter-close" id="letterClose" aria-label="close letter">✕</button>
+  </div>
+
+  <!-- fullscreen photo viewer (tap any photo to zoom) -->
+  <div class="photo-overlay" id="photoOverlay" aria-hidden="true">
+    <img class="photo-full" id="photoFull" alt="">
+    <button class="photo-close" id="photoClose" aria-label="close photo">✕</button>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
