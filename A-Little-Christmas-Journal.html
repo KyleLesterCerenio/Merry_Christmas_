@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>A Little Christmas Journal — For You</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   STYLES — colors, reel speed, rail width and flip speed
+   come from the CONFIG block in the script at the bottom.
+   ============================================================ */
+
+:root{
+  --cream:#f8f0e1; --cream2:#efe2cc; --paper:#fffaf1;
+  --pine:#1f4d38; --pine-soft:#3c7a5c;
+  --berry:#a62f3b; --berry-soft:#c45461;
+  --gold:#b7892f; --gold-light:#d9b765;
+  --ink:#2e3a30; --ink-soft:#5d6b5a;
+  --rail:168px;
+  --reel:240s;
+  --flip:0.95s;
+  --page-w:320px;
+  --page-h:460px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:'Cormorant Garamond',serif;
+  background:
+    radial-gradient(150% 120% at 50% 118%, rgba(6,9,22,.85) 0%, rgba(6,9,22,0) 55%),
+    radial-gradient(120% 95% at 50% 8%, #38496f 0%, #223058 32%, #141d3c 62%, #0b1026 100%);
+  color:var(--ink);position:fixed;inset:0;touch-action:manipulation;
+}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:2;}
+
+/* ===== film reels (behind the book, dimmed) ===== */
+.rail{position:fixed;top:0;bottom:0;width:var(--rail);z-index:1;overflow:hidden;
+  background:linear-gradient(90deg,#000,#16110d 50%,#000);
+  box-shadow:inset 0 0 22px rgba(0,0,0,.9);}
+.rail.left{left:0;border-right:1px solid rgba(217,183,101,.28);}
+.rail.right{right:0;border-left:1px solid rgba(217,183,101,.28);}
+.reel{position:absolute;left:16px;right:16px;top:0;z-index:1;will-change:transform;backface-visibility:hidden;}
+.reel.up{animation:reelUp var(--reel) linear infinite;}
+.reel.down{animation:reelDown var(--reel) linear infinite;}
+@keyframes reelUp{from{transform:translateY(0);}to{transform:translateY(-50%);}}
+@keyframes reelDown{from{transform:translateY(-50%);}to{transform:translateY(0);}}
+.frame{width:100%;aspect-ratio:1/1;margin-bottom:12px;border-radius:4px;
+  background:#0b0806 center/cover no-repeat;border:1px solid rgba(255,255,255,.16);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.55), 0 2px 6px rgba(0,0,0,.4);
+  display:flex;align-items:center;justify-content:center;}
+.frame .fnum{font-family:'Patrick Hand',cursive;color:rgba(255,255,255,.35);font-size:22px;}
+.frame.has-img .fnum{display:none;}
+.perf{position:absolute;left:0;right:0;top:-26px;height:calc(100% + 52px);z-index:3;pointer-events:none;
+  will-change:transform;backface-visibility:hidden;
+  background-image:
+    repeating-linear-gradient(0deg, #f1e7d2 0 11px, transparent 11px 26px),
+    repeating-linear-gradient(0deg, #f1e7d2 0 11px, transparent 11px 26px);
+  background-size:7px 26px, 7px 26px;
+  background-position:6px 0, calc(100% - 6px) 0;
+  background-repeat:repeat-y, repeat-y;}
+.rail.left .perf{animation:perfUp 14.1s linear infinite;}
+.rail.right .perf{animation:perfDown 14.1s linear infinite;}
+@keyframes perfUp{from{transform:translateY(0);}to{transform:translateY(-26px);}}
+@keyframes perfDown{from{transform:translateY(-26px);}to{transform:translateY(0);}}
+.sheen{position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:linear-gradient(118deg,transparent 0 28%,rgba(255,255,255,.18) 44%,rgba(255,255,255,.04) 56%,transparent 72%);}
+
+/* ===== the 3D book ===== */
+.stage{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;perspective:2400px;perspective-origin:50% 42%;
+  background:
+    radial-gradient(60% 55% at 50% 46%, rgba(255,224,170,.20) 0%, rgba(255,214,150,.09) 38%, rgba(255,214,150,0) 68%);}
+.book{position:relative;width:calc(var(--page-w) * 2);height:var(--page-h);
+  transform-style:preserve-3d;transition:transform var(--flip) ease;will-change:transform;
+  filter:drop-shadow(0 26px 60px rgba(0,0,0,.6)) drop-shadow(0 0 42px rgba(255,220,160,.22));}
+.book::after{ /* spine shadow */
+  content:"";position:absolute;top:0;bottom:0;left:50%;width:30px;transform:translateX(-50%);
+  background:linear-gradient(90deg,transparent,rgba(60,35,10,.18) 45%,rgba(60,35,10,.18) 55%,transparent);
+  z-index:999;pointer-events:none;}
+
+/* ===== thick-book page block (stacked page edges give the book depth) ===== */
+.textblock{position:absolute;top:0;height:var(--page-h);width:var(--page-w);
+  pointer-events:none;z-index:0;background:transparent;
+  opacity:0;transition:opacity .45s ease;}
+.textblock.on{opacity:1;}
+.textblock.right{left:var(--page-w);border-radius:0 5px 5px 0;}
+.textblock.left{left:0;border-radius:5px 0 0 5px;}
+
+.leaf{position:absolute;top:0;left:var(--page-w);width:var(--page-w);height:var(--page-h);
+  transform-origin:left center;transform-style:preserve-3d;will-change:transform;
+  transition:transform var(--flip) cubic-bezier(.45,.02,.2,1);}
+.leaf.flipped{transform:rotateY(-179.5deg);}
+.leaf .face.back{pointer-events:none;}
+.leaf.flipped .face.back{pointer-events:auto;}
+.leaf.flipped .face.front{pointer-events:none;}
+
+.face{position:absolute;inset:0;backface-visibility:hidden;overflow:hidden;
+  background:linear-gradient(135deg,#fffdf7,#f4e9d2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  padding:30px 26px;border:1px solid rgba(183,137,47,.22);}
+.face.front{border-radius:0 10px 10px 0;box-shadow:inset 10px 0 24px -14px rgba(60,35,10,.45);}
+.face.back{transform:rotateY(180deg);border-radius:10px 0 0 10px;box-shadow:inset -10px 0 24px -14px rgba(60,35,10,.45);}
+
+/* cover + back cover */
+.face.cover{background:
+    radial-gradient(120% 90% at 50% 15%, #2a6347 0%, #1f4d38 55%, #163a2a 100%);
+  color:#f6efdd;border:none;
+  box-shadow:inset 0 0 0 2px rgba(217,183,101,.5), inset 0 0 0 10px rgba(217,183,101,.14),
+    2px 0 0 #d9c6a3, 4px 0 0 #cdb98f, 6px 0 0 #c0aa7d, 9px 3px 20px rgba(0,0,0,.45);}
+.face.cover .cover-title{font-weight:600;color:#fff;font-size:clamp(28px,6.2vmin,50px);line-height:1.08;margin:10px 0 6px;}
+.face.cover .cover-sub{font-family:'Patrick Hand',cursive;color:var(--gold-light);font-size:clamp(18px,3.4vmin,26px);}
+.face.cover .cover-made{font-family:'Patrick Hand',cursive;color:#e9e0c8;font-size:clamp(16px,3vmin,22px);margin-top:18px;opacity:.9;}
+.face.cover .cover-name{font-family:'Patrick Hand',cursive;color:var(--gold-light);font-weight:700;font-size:clamp(30px,7vmin,54px);margin-top:2px;}
+.face.cover .eyebrow{color:var(--gold-light);}
+.open-cue{font-family:'Patrick Hand',cursive;font-size:clamp(16px,3vmin,22px);color:#fff;margin-top:22px;
+  padding:7px 18px;border:1px solid rgba(217,183,101,.6);border-radius:30px;animation:bob 2s infinite;}
+.face.backcover{background:radial-gradient(120% 90% at 50% 20%, #2a6347, #163a2a);color:#f0e8d2;border:none;
+  box-shadow:inset 0 0 0 2px rgba(217,183,101,.4);}
+.face.backcover .bc-text{font-family:'Patrick Hand',cursive;font-size:clamp(22px,4.6vmin,32px);color:var(--gold-light);margin-top:10px;}
+
+/* page content */
+h1,h2{font-weight:600;line-height:1.1;color:var(--pine);}
+.script{font-family:'Patrick Hand',cursive;color:var(--berry);font-weight:700;}
+.hand{font-family:'Patrick Hand',cursive;}
+.kicker{font-family:'Patrick Hand',cursive;font-size:clamp(20px,4.2vmin,28px);color:var(--pine-soft);}
+.eyebrow{text-transform:uppercase;letter-spacing:4px;font-size:clamp(10px,1.8vmin,12px);color:var(--gold);font-weight:600;}
+p.body{font-size:clamp(15px,2.7vmin,20px);line-height:1.55;color:var(--ink);}
+p.body.hand{font-size:clamp(18px,3.4vmin,25px);line-height:1.45;}
+.divider{width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px auto;}
+.snowflake-ico{font-size:clamp(22px,4vmin,30px);color:var(--pine-soft);display:inline-block;}
+.face.cover .snowflake-ico{color:var(--gold-light);}
+.cap{font-family:'Patrick Hand',cursive;font-size:clamp(17px,3.1vmin,24px);color:var(--berry);margin-top:12px;}
+
+.photo{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff7ea,#efe1c9);
+  border:1px solid rgba(183,137,47,.35);border-radius:10px;background-size:cover;background-position:center;
+  box-shadow:0 10px 24px -14px rgba(80,50,20,.5), inset 0 0 0 4px var(--paper);
+  display:flex;align-items:center;justify-content:center;}
+.photo.big{aspect-ratio:4/5;width:70%;max-height:58%;margin:10px auto 0 0;}
+.photo.wide{aspect-ratio:3/2;width:92%;margin-top:10px;}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:92%;margin:12px auto 0;}
+.duo .photo{aspect-ratio:3/4;}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:84%;margin:6px auto 0;}
+.grid .photo{aspect-ratio:1/1;}
+.minigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));grid-auto-rows:90px;gap:8px;width:96%;max-height:82%;overflow-y:auto;margin:8px auto 0;padding:2px 4px;align-content:start;-webkit-overflow-scrolling:touch;}
+.minigrid .photo{width:100%;height:100%;aspect-ratio:auto;min-height:0;}
+.minigrid .photo .hint{font-size:clamp(10px,1.7vmin,13px);padding:4px;line-height:1.2;}
+.face.photopage{padding:0;}
+.photo.full{width:100%;height:100%;aspect-ratio:auto;margin:0;border:none;border-radius:0;box-shadow:none;}
+.photo.full .tag{padding:46px 16px 16px;font-size:clamp(15px,2.8vmin,20px);}
+.photo .hint{color:var(--ink-soft);font-family:'Patrick Hand',cursive;font-size:clamp(12px,2vmin,15px);opacity:.85;padding:8px;line-height:1.35;pointer-events:none;}
+.photo.has-img .hint{display:none;}
+.photo .tag{position:absolute;bottom:0;left:0;right:0;padding:22px 10px 8px;font-family:'Patrick Hand',cursive;
+  font-size:clamp(13px,2.3vmin,17px);color:#fff;background:linear-gradient(transparent,rgba(20,12,8,.78));text-align:left;}
+.photo:not(.has-img) .tag{display:none;}
+
+ul.loves{list-style:none;text-align:left;margin:8px auto 0;display:inline-block;}
+ul.loves li{font-family:'Patrick Hand',cursive;font-size:clamp(17px,3.1vmin,24px);color:var(--ink);padding:5px 0 5px 26px;position:relative;line-height:1.25;}
+ul.loves li::before{content:"❄";position:absolute;left:0;top:6px;color:var(--berry);font-size:14px;}
+
+/* ===== nav ===== */
+.nav{position:fixed;bottom:16px;left:0;right:0;z-index:7;
+  display:flex;align-items:center;justify-content:center;gap:16px;}
+.arrow{width:46px;height:46px;border-radius:50%;border:1px solid rgba(183,137,47,.5);background:var(--paper);
+  color:var(--pine);font-size:20px;cursor:pointer;box-shadow:0 4px 12px -4px rgba(80,50,20,.35);
+  display:flex;align-items:center;justify-content:center;transition:.25s;}
+.arrow:hover{background:#fff;transform:scale(1.07);color:var(--berry);}
+.arrow:disabled{opacity:.3;cursor:default;transform:none;}
+.counter{font-family:'Patrick Hand',cursive;font-size:19px;color:var(--gold-light);min-width:74px;text-align:center;
+  padding:4px 14px;border-radius:20px;background:rgba(16,22,46,.55);border:1px solid rgba(217,183,101,.4);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+
+@keyframes bob{0%,100%{transform:translateY(0);}50%{transform:translateY(6px);}}
+
+/* ===== christmas decorations (behind the book) ===== */
+.decor{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden;}
+
+.decor .moon{position:absolute;top:7%;right:9%;width:62px;height:62px;border-radius:50%;
+  background:radial-gradient(circle at 38% 36%, #fff7e4, #ffe9b8 55%, #e7c67c 100%);
+  box-shadow:0 0 42px 12px rgba(255,232,170,.3);opacity:.92;}
+
+.decor .garland{position:absolute;top:-6px;left:0;width:100%;height:auto;
+  filter:drop-shadow(0 0 7px rgba(255,210,120,.55));}
+.decor .garland .bulbs circle{animation:twinkle 2.6s ease-in-out infinite;transform-origin:center;}
+.decor .garland .bulbs circle:nth-child(2n){animation-delay:.9s;}
+.decor .garland .bulbs circle:nth-child(3n){animation-delay:1.5s;}
+.decor .garland .bulbs circle:nth-child(5n){animation-delay:2.1s;}
+
+.decor .snowdrift{position:absolute;left:0;right:0;bottom:0;height:13vh;min-height:76px;
+  background:linear-gradient(180deg, rgba(238,244,255,0) 0%, rgba(238,244,255,.6) 45%, rgba(240,245,255,.92) 72%, #eef4ff 100%);}
+
+.decor .snowman{position:absolute;bottom:5vh;left:calc(var(--rail) + 6px);
+  width:clamp(74px,9vw,122px);height:auto;filter:drop-shadow(0 7px 11px rgba(0,0,0,.4));}
+.decor .trees{position:absolute;bottom:4.5vh;right:calc(var(--rail) + 4px);
+  width:clamp(98px,13vw,168px);height:auto;filter:drop-shadow(0 7px 11px rgba(0,0,0,.35));}
+
+@keyframes twinkle{0%,100%{opacity:1;}50%{opacity:.42;}}
+
+@media (max-width:620px){
+  .decor .moon{width:46px;height:46px;top:5%;right:7%;}
+  .decor .snowman{bottom:4vh;left:4px;}
+  .decor .trees{bottom:3.5vh;right:4px;}
+}
+
+/* ===== fullscreen photo viewer ===== */
+.photo:not(.has-img){cursor:default;}
+.photo.has-img{cursor:zoom-in;}
+.photo-overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:4vmin;background:radial-gradient(130% 110% at 50% 45%, rgba(8,11,28,.9), rgba(4,6,16,.97));-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);cursor:zoom-out;opacity:0;visibility:hidden;transition:opacity .3s ease, visibility 0s linear .3s;}
+.photo-overlay.open{opacity:1;visibility:visible;transition:opacity .3s ease, visibility 0s;}
+.photo-overlay .photo-full{max-width:94vw;max-height:90vh;object-fit:contain;border-radius:8px;border:1px solid rgba(217,183,101,.35);box-shadow:0 30px 80px -20px rgba(0,0,0,.85);transform:scale(.92);transition:transform .35s cubic-bezier(.2,.85,.25,1);}
+.photo-overlay.open .photo-full{transform:scale(1);}
+.photo-close{position:absolute;top:18px;right:18px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(16,22,46,.5);color:#fff;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:transform .2s ease, background .2s ease;}
+.photo-close:hover{transform:scale(1.08);background:rgba(166,47,59,.7);}
+
+/* ===== tap-to-open letter ===== */
+.letter-trigger{position:fixed;bottom:7vh;left:calc(var(--rail) + 96px);z-index:6;
+  border:none;background:transparent;cursor:pointer;padding:0;
+  display:flex;flex-direction:column;align-items:center;gap:7px;
+  animation:bob 2.6s ease-in-out infinite;pointer-events:auto;}
+body.book-open .letter-trigger{z-index:3;pointer-events:none;}
+.letter-trigger svg{width:clamp(60px,7vw,88px);height:auto;
+  filter:drop-shadow(0 6px 9px rgba(0,0,0,.45)) drop-shadow(0 0 12px rgba(255,210,120,.4));
+  transition:transform .25s ease;}
+.letter-trigger:hover svg,.letter-trigger:focus-visible svg{transform:scale(1.06) rotate(-2deg);}
+.letter-trigger .lt-hint{font-family:'Patrick Hand',cursive;font-size:clamp(14px,2.4vw,18px);
+  color:#ffe9b8;background:rgba(16,22,46,.45);padding:2px 12px;border-radius:20px;white-space:nowrap;}
+
+.letter-overlay{position:fixed;inset:0;z-index:30;opacity:0;visibility:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(130% 110% at 50% 45%, rgba(12,16,38,.72), rgba(5,8,20,.92));
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  transition:opacity .35s ease, visibility 0s linear .35s;}
+.letter-overlay.open{opacity:1;visibility:visible;transition:opacity .35s ease, visibility 0s;}
+
+.letter-stage{position:relative;width:100%;height:100%;
+  display:flex;align-items:center;justify-content:center;}
+
+/* little envelope the letter rises out of */
+.env-graphic{position:absolute;left:50%;top:54%;width:clamp(210px,56vw,290px);height:calc(clamp(210px,56vw,290px) * 0.64);
+  transform:translate(-50%,-50%);perspective:800px;opacity:0;transition:opacity .4s ease;}
+.letter-overlay.open .env-graphic{opacity:1;transition:opacity .5s ease;}
+.env-pocket{position:absolute;inset:0;border-radius:0 0 8px 8px;
+  background:linear-gradient(160deg,#efe0bd,#e4d1a6);border:1px solid #cbb27e;
+  clip-path:polygon(0% 100%, 0% 34%, 50% 72%, 100% 34%, 100% 100%);
+  box-shadow:0 14px 30px -10px rgba(0,0,0,.5);}
+.env-flap{position:absolute;top:0;left:0;width:100%;height:58%;
+  background:linear-gradient(160deg,#f3e6c6,#e7d3a8);border:1px solid #cbb27e;
+  clip-path:polygon(0 0, 100% 0, 50% 100%);transform-origin:top center;
+  transform:rotateX(0deg);transition:transform .45s ease;}
+.letter-overlay.open .env-flap{transform:rotateX(-172deg);transition:transform .55s ease .12s;}
+
+/* the parchment letter */
+.paper{position:relative;z-index:2;width:min(560px,90vw);max-height:82vh;overflow-y:auto;
+  padding:clamp(26px,5vw,48px);border-radius:7px;border:1px solid #d8c395;color:#4a3a22;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(120,80,30,.08), transparent 55%),
+    radial-gradient(120% 90% at 50% 100%, rgba(120,80,30,.13), transparent 55%),
+    linear-gradient(150deg,#f8edd2,#efe0bd 52%,#e6d2a6);
+  box-shadow:0 34px 80px -22px rgba(0,0,0,.65), inset 0 0 46px rgba(150,110,50,.16);
+  opacity:0;transform:translateY(140px) scale(.18) rotate(-2.5deg);transform-origin:center bottom;
+  transition:transform .5s ease, opacity .4s ease;
+  -webkit-overflow-scrolling:touch;}
+.letter-overlay.open .paper{opacity:1;transform:translateY(0) scale(1) rotate(-.6deg);
+  transition:transform .75s cubic-bezier(.2,.85,.25,1) .4s, opacity .5s ease .4s;}
+
+.paper .l-to{font-family:'Patrick Hand',cursive;font-size:clamp(22px,4.6vw,32px);color:#6b2b2f;line-height:1.1;}
+.paper .l-divider{width:62px;height:1px;background:linear-gradient(90deg,transparent,#b7892f,transparent);margin:14px 0;}
+.paper .l-body{font-family:'Patrick Hand',cursive;font-size:clamp(17px,3.3vw,23px);line-height:1.6;
+  white-space:pre-line;color:#4a3a22;}
+.paper .l-sign{font-family:'Patrick Hand',cursive;font-size:clamp(18px,3.5vw,25px);color:#6b2b2f;
+  white-space:pre-line;text-align:right;margin-top:20px;line-height:1.25;}
+
+.letter-close{position:absolute;top:18px;right:18px;z-index:5;width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.4);background:rgba(16,22,46,.5);color:#fff;font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:transform .2s ease, background .2s ease;}
+.letter-close:hover{transform:scale(1.08);background:rgba(166,47,59,.7);}
+
+@media (max-width:620px){
+  .letter-trigger{left:86px;bottom:10vh;}
+  /* backdrop blur is costly on phone GPUs — use a solid dim instead */
+  .letter-overlay{-webkit-backdrop-filter:none;backdrop-filter:none;
+    background:radial-gradient(130% 110% at 50% 45%, rgba(10,14,34,.88), rgba(4,7,18,.96));}
+}
+@media (prefers-reduced-motion:reduce){
+  .env-flap,.paper,.letter-overlay.open .env-flap,.letter-overlay.open .paper{transition-duration:.01s;transition-delay:0s;}
+  .letter-trigger{animation:none;}
+}
+</style>
+</head>
+<body>
+  <canvas id="snow"></canvas>
+
+  <!-- film reels behind the book -->
+  <div class="rail left"><div class="reel up"></div><div class="perf"></div><div class="sheen"></div></div>
+  <div class="rail right"><div class="reel down"></div><div class="perf"></div><div class="sheen"></div></div>
+
+  <!-- christmas decorations (behind the book) -->
+  <div class="decor" aria-hidden="true">
+
+    <!-- soft winter moon -->
+    <div class="moon"></div>
+
+    <!-- string of twinkling lights across the top -->
+    <svg class="garland" viewBox="0 0 1200 120" preserveAspectRatio="xMidYMin meet">
+      <path class="wire" fill="none" stroke="#1f4d38" stroke-width="2.4"
+        d="M0 14 Q100 74 200 14 Q300 74 400 14 Q500 74 600 14 Q700 74 800 14 Q900 74 1000 14 Q1100 74 1200 14"/>
+      <g class="bulbs">
+        <circle cx="100" cy="46" r="8" fill="#ffd166"/>
+        <circle cx="200" cy="18" r="6" fill="#e2575f"/>
+        <circle cx="300" cy="46" r="8" fill="#6fcf8f"/>
+        <circle cx="400" cy="18" r="6" fill="#ffd166"/>
+        <circle cx="500" cy="46" r="8" fill="#e2575f"/>
+        <circle cx="600" cy="18" r="6" fill="#6fcf8f"/>
+        <circle cx="700" cy="46" r="8" fill="#ffd166"/>
+        <circle cx="800" cy="18" r="6" fill="#e2575f"/>
+        <circle cx="900" cy="46" r="8" fill="#6fcf8f"/>
+        <circle cx="1000" cy="18" r="6" fill="#ffd166"/>
+        <circle cx="1100" cy="46" r="8" fill="#e2575f"/>
+      </g>
+    </svg>
+
+    <!-- frosted pine trees (bottom-right) -->
+    <svg class="trees" viewBox="0 0 180 170">
+      <defs>
+        <g id="xtree">
+          <rect x="-5" y="92" width="10" height="22" fill="#5a3a1e"/>
+          <polygon points="0,0 28,44 -28,44" fill="#1f4d38"/>
+          <polygon points="0,30 36,80 -36,80" fill="#235e44"/>
+          <polygon points="0,60 44,114 -44,114" fill="#1f4d38"/>
+          <polygon points="0,0 11,18 -11,18" fill="#eef4ff" fill-opacity=".92"/>
+          <polygon points="0,30 15,52 -15,52" fill="#eef4ff" fill-opacity=".82"/>
+          <polygon points="0,60 18,82 -18,82" fill="#eef4ff" fill-opacity=".78"/>
+          <path d="M0 -15 l3 9 9 0 -7 6 3 9 -8 -5 -8 5 3 -9 -7 -6 9 0 z" fill="#ffd166"/>
+        </g>
+      </defs>
+      <ellipse cx="92" cy="160" rx="78" ry="9" fill="#0a1026" fill-opacity=".4"/>
+      <use href="#xtree" transform="translate(120,54) scale(.68)"/>
+      <use href="#xtree" transform="translate(50,20)"/>
+    </svg>
+
+    <!-- the snowman (bottom-left) -->
+    <svg class="snowman" viewBox="0 0 140 196">
+      <ellipse cx="70" cy="186" rx="50" ry="8" fill="#0a1026" fill-opacity=".4"/>
+      <circle cx="70" cy="150" r="34" fill="#f2f6ff"/>
+      <circle cx="70" cy="104" r="26" fill="#f6f9ff"/>
+      <circle cx="70" cy="64" r="19" fill="#fbfdff"/>
+      <!-- twig arms -->
+      <path d="M45 100 L14 84 M22 84 L14 84 L17 74" stroke="#7a4a24" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M95 100 L126 84 M118 84 L126 84 L123 74" stroke="#7a4a24" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- coal buttons -->
+      <circle cx="70" cy="96" r="2.4" fill="#33383a"/>
+      <circle cx="70" cy="108" r="2.4" fill="#33383a"/>
+      <circle cx="70" cy="120" r="2.4" fill="#33383a"/>
+      <!-- scarf -->
+      <path d="M52 80 Q70 93 88 80 L88 87 Q70 100 52 87 Z" fill="#c0392b"/>
+      <path d="M80 86 L87 114 L73 114 Z" fill="#c0392b"/>
+      <rect x="73" y="110" width="14" height="6" rx="2" fill="#a62f3b"/>
+      <!-- eyes -->
+      <circle cx="63" cy="60" r="2.6" fill="#2a2a2a"/>
+      <circle cx="77" cy="60" r="2.6" fill="#2a2a2a"/>
+      <!-- carrot nose -->
+      <path d="M70 64 L92 68 L70 72 Z" fill="#e8820c"/>
+      <!-- coal smile -->
+      <circle cx="61" cy="70" r="1.3" fill="#2a2a2a"/>
+      <circle cx="65.5" cy="73" r="1.3" fill="#2a2a2a"/>
+      <circle cx="70" cy="74" r="1.3" fill="#2a2a2a"/>
+      <circle cx="74.5" cy="73" r="1.3" fill="#2a2a2a"/>
+      <circle cx="79" cy="70" r="1.3" fill="#2a2a2a"/>
+      <!-- hat -->
+      <rect x="47" y="41" width="46" height="6" rx="3" fill="#1f4d38"/>
+      <rect x="55" y="17" width="30" height="25" rx="4" fill="#1f4d38"/>
+      <rect x="55" y="33" width="30" height="7" fill="#a62f3b"/>
+      <circle cx="70" cy="17" r="4" fill="#eef4ff"/>
+    </svg>
+
+    <!-- snowy ground -->
+    <div class="snowdrift"></div>
+  </div>
+
+  <!-- tap-to-open letter: the envelope in the snow -->
+  <button class="letter-trigger" id="letterBtn" aria-label="open the letter">
+    <svg viewBox="0 0 120 84" aria-hidden="true">
+      <rect x="6" y="20" width="108" height="58" rx="6" fill="#f3e6c6" stroke="#cbb27e" stroke-width="2"/>
+      <path d="M6 24 L60 56 L114 24" fill="none" stroke="#cbb27e" stroke-width="2"/>
+      <path d="M6 22 L60 2 L114 22 L60 44 Z" fill="#efe0bd" stroke="#cbb27e" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="60" cy="30" r="10" fill="#a62f3b" stroke="#7f2029" stroke-width="1.5"/>
+      <text x="60" y="34" text-anchor="middle" font-size="11" fill="#f3d9b0" font-family="serif">♥</text>
+    </svg>
+  </button>
+
+  <!-- the 3D book: 6 leaves, each with a front + back face -->
+  <div class="stage">
+    <div class="book" id="book">
+
+      <!-- thick-book page edges (depth under the leaves) -->
+      <div class="textblock left"></div>
+      <div class="textblock right"></div>
+
+      <!-- LEAF 0 : cover / note -->
+      <div class="leaf">
+        <div class="face front cover">
+          <span class="snowflake-ico">❄</span>
+          <div class="eyebrow" id="coverEyebrow">Merry Christmas · 2026</div>
+          <h1 class="cover-title" id="coverTitle">A Little<br>Christmas Journal</h1>
+          <div class="cover-sub" id="coverSubtitle">a picture journal</div>
+          <div class="cover-made" id="coverMadeFor">made with love, just for</div>
+          <h2 class="cover-name" id="coverName">Her Name</h2>
+          <div class="open-cue" id="coverCue">tap to open →</div>
+        </div>
+        <div class="face back">
+          <div class="eyebrow" id="noteLabel">a little note</div>
+          <div class="divider"></div>
+          <p class="body hand" id="noteText">...</p>
+        </div>
+      </div>
+
+      <!-- LEAF 1 : how it started / little moments -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="kicker" id="hsKicker">how it started</div>
+          <div class="photo big" data-photo="heartopia/how it started">
+            <span class="hint">add <b>heartopia/how it started.jpg</b></span>
+            <span class="tag" id="hsTag">the first photo of us</span>
+          </div>
+          <p class="cap" id="hsCaption">I still remember this day. ✨</p>
+        </div>
+        <div class="face back">
+          <div class="kicker" id="lmKicker">the little moments</div>
+          <div class="minigrid" id="lmGrid"></div>
+          <p class="cap" id="lmCaption">the ordinary days are my favorite.</p>
+        </div>
+      </div>
+
+      <!-- LEAF 2 : a memory / my favorite -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="eyebrow" id="memLabel">a memory</div>
+          <div class="divider"></div>
+          <p class="body hand" id="memText">...</p>
+        </div>
+        <div class="face back">
+          <div class="kicker" id="favKicker">my favorite</div>
+          <div class="duo">
+            <div class="photo" data-photo="heartopia/page3/photo12"><span class="hint">photo12</span></div>
+            <div class="photo" data-photo="heartopia/page3/photo13"><span class="hint">photo13</span></div>
+          </div>
+          <p class="cap" id="favCaption">something about this one just feels like you.</p>
+        </div>
+      </div>
+
+      <!-- LEAF 3 : things I love / her (full photo) -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="kicker" id="lovesTitle">things that remind me of you</div>
+          <div class="divider"></div>
+          <ul class="loves" id="lovesList"></ul>
+        </div>
+        <div class="face back">
+          <div class="minigrid" id="herGrid"></div>
+        </div>
+      </div>
+
+      <!-- LEAF 4 : her (photo grid) / closing -->
+      <div class="leaf">
+        <div class="face front">
+          <div class="minigrid" id="herGrid2"></div>
+        </div>
+        <div class="face back">
+          <span class="snowflake-ico" style="font-size:clamp(26px,5vmin,34px)">❄</span>
+          <h1 class="script" id="closeTitle" style="font-size:clamp(30px,7vmin,54px);margin:8px 0">Merry Christmas</h1>
+          <p class="body" id="closeBody">Thank you for being one of the best parts of my year.</p>
+        </div>
+      </div>
+
+      <!-- LEAF 5 : back cover / blank -->
+      <div class="leaf">
+        <div class="face front photopage">
+          <div class="photo full" data-photo="last page/IMG_20261224_134241_0420">
+            <span class="hint">add the last-page photo</span>
+          </div>
+        </div>
+        <div class="face back"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="arrow" id="prev" aria-label="previous page">‹</button>
+    <div class="counter" id="counter">Cover</div>
+    <button class="arrow" id="next" aria-label="next page">›</button>
+  </div>
+
+  <!-- fullscreen letter overlay -->
+  <div class="letter-overlay" id="letterOverlay" aria-hidden="true">
+    <div class="letter-stage">
+      <div class="env-graphic" aria-hidden="true">
+        <div class="env-pocket"></div>
+        <div class="env-flap"></div>
+      </div>
+      <article class="paper" role="document">
+        <div class="paper-inner">
+          <div class="l-to" id="letterTo">My dearest,</div>
+          <div class="l-divider"></div>
+          <p class="l-body" id="letterBody">...</p>
+          <div class="l-sign" id="letterSign">— me</div>
+        </div>
+      </article>
+    </div>
+    <button class="letter-close" id="letterClose" aria-label="close letter">✕</button>
+  </div>
+
+  <!-- fullscreen photo viewer (tap any photo to zoom) -->
+  <div class="photo-overlay" id="photoOverlay" aria-hidden="true">
+    <img class="photo-full" id="photoFull" alt="">
+    <button class="photo-close" id="photoClose" aria-label="close photo">✕</button>
+  </div>
+
+<script>
+/* ============================================================
+   ⭐ EDIT EVERYTHING HERE ⭐
+   Change the text between the "quotes". Keep the quotes and commas.
+   To see changes: save this file, then refresh the page.
+   ============================================================ */
+
+const CONFIG = {
+
+  /* --- who it's for --- */
+  herName: "Esha",          // shown big on the cover
+  year:    "2026",
+
+  /* --- 1. cover page --- */
+  cover: {
+    title:    "Miles Apart,<br>Still Christmas",   // <br> makes a line break
+    subtitle: "every chat, every call, every you",
+    madeFor:  "every mile worth it, for",
+    cue:      "tap to open →",
+  },
+
+  /* --- last page (inside the back cover) --- */
+  backCover: "The End · with love",
+
+  /* --- 2. a little note --- */
+  noteLabel: "a little note",
+  note: "Hi Esha. I'm not the best with words out loud, so I made you this instead. Every page is a little piece of why I'm so glad the year brought me to you. Merry Christmas. 🤍",
+
+  /* --- 3. how it started --- */
+  howStarted: {
+    kicker:  "how it started",
+    tag:     "the first photo of us",      // caption shown on the photo
+    caption: "I still remember this day. It started with one small interaction, and now here we are, getting to know each other better, day by day, little by little. 🤍",
+  },
+
+  /* --- 4. the little moments (a mini gallery — add/remove lines to add/remove pictures) --- */
+  littleMoments: {
+    kicker:  "the little moments",
+    caption: "the ordinary days are my favorite.",
+    // pictures for this grid, taken from the photos folder (no .jpg needed). Add or remove lines freely.
+    photos: [
+      "heartopia/page2/photo9",
+      "heartopia/page2/photo1",
+      "heartopia/page2/photo17",
+      "heartopia/page2/photo14",
+      "heartopia/page2/photo16",
+      "heartopia/page2/photo18",
+      "heartopia/page2/photo22",
+      "heartopia/page2/photo23",
+      "heartopia/page2/photo24",
+      "heartopia/page2/photo29",
+      "heartopia/page2/photo32",
+      "heartopia/page2/photo38",
+    ],
+  },
+
+  /* --- 5. a memory (words only) --- */
+  memoryLabel: "a memory",
+  memory: "I'll always remember the nights we spent playing Heartopia together. I know it's such a small thing, but being there with you, laughing at nothing, figuring things out, just hanging out in the same little world, honestly made me happier than I knew how to say. I really did enjoy every moment with you. And I still do.",
+
+  /* --- 6. my favorite photo (uses photo8) --- */
+  favorite: {
+    kicker:  "my favorite",
+    tag:     "this one. right here.",
+    caption: "These are some of my favorite moments. This is when I finally confessed to you, and we became us. Even though it happened in a game, it genuinely felt real to me, like something that mattered in the real world. In those moments, everything just felt magical. It makes me happy, and it still puts a smile on my face. I know it started as just a game, but what I felt was real, and I'd relive those moments a hundred times over.",
+  },
+
+  /* --- 7. things that remind me of you --- */
+  loves: {
+    title: "things that remind me of you",
+    items: [
+      "the way you laugh at your own jokes",
+      "the sound of your voice through the screen",
+      "how easy it is to talk to you",
+      "the way a normal day feels better when you're in it",
+      "making silly faces on your photos",
+      "honestly? all of it.",
+    ],
+  },
+
+  /* --- 8 & 9. a gallery of her (mini-thumbnail grids on both pages) --- */
+  her: {
+    // pictures for the page-4 (counter 4/5) grids, from the photos folder. Split evenly across the two pages.
+    photos: [
+      "her/IMG_20261210_195653_0708",
+      "her/IMG_20261210_195658_0876",
+      "her/IMG_20261216_212658",
+      "her/IMG_20261224_134038_0422",
+      "her/IMG_20261224_134055_0342",
+      "her/IMG_20261224_134142_0812",
+      "her/IMG_20261224_134144_0065",
+      "her/IMG_20261224_134145_0337",
+      "her/IMG_20261224_134150_0211",
+      "her/IMG_20261224_134151_0668",
+      "her/IMG_20261224_134153_0566",
+      "her/IMG_20261224_134214_0195",
+      "her/IMG_20261224_134231_0451",
+      "her/IMG_20261224_134241_0420",
+      "her/IMG_20261224_134252_0330",
+      "her/IMG_20261224_134435_0505",
+      "her/IMG_20261224_134437_0192",
+      "her/IMG_20261224_134438_0683",
+      "her/IMG_20261224_134443_0399",
+      "her/IMG_20261224_134447_0446",
+      "her/IMG_20261224_134506_0291",
+      "her/IMG_20261224_134510_0614",
+      "her/IMG_20261224_134519_0164",
+      "her/IMG_20261224_134520_0907",
+      "her/IMG_20261224_134525_0440",
+      "her/IMG_20261224_134526_0515",
+      "her/IMG_20261224_134606_0917",
+      "her/IMG_20261224_134611_0128",
+      "her/IMG_20261224_134617_0343",
+      "her/IMG_20261224_134621_0032",
+      "her/IMG_20261224_134623_0139",
+      "her/IMG_20261224_134728_0165",
+      "her/IMG_20261224_134736_0672",
+      "her/IMG_20261224_134738_0710",
+      "her/IMG_20261224_134805_0291",
+      "her/IMG_20261224_134806_0254",
+      "her/IMG_20261224_134851_0996",
+      "her/IMG_20261224_134853_0373",
+      "her/IMG_20261224_134855_0765",
+      "her/IMG_20261224_134902_0961",
+      "her/IMG_20261224_134904_0423",
+      "her/IMG_20261224_134905_0898",
+      "her/IMG_20261224_134907_0454",
+      "her/IMG_20261224_135413_0588",
+      "her/IMG_20261224_135416_0600",
+      "her/IMG_20261224_135623_0342",
+      "her/IMG_20261224_135710_0803",
+      "her/IMG_20261224_135715_0711",
+      "her/IMG_20261224_135738_0350",
+      "her/IMG_20261224_135739_0959",
+      "her/IMG_20261224_140725_0136",
+      "her/IMG_20261224_140726_0441",
+      "her/IMG_20261224_140730_0262",
+      "her/IMG_20261224_140831_0758",
+      "her/IMG_20261224_140935_0558",
+      "her/IMG_20261224_141119_0652",
+      "her/IMG_20261224_141331_0992",
+      "her/IMG_20261224_141335_0076",
+      "her/IMG_20261224_141359_0349",
+      "her/IMG_20261224_141402_0975",
+      "her/IMG_20261224_141404_0960",
+      "her/IMG_20261224_141537_0002",
+      "her/Screenshot_2026-12-04-00-17-58-49_99c04817c0de5652397fc8b56c3b3817",
+      "her/Screenshot_2026-12-04-00-19-00-49_99c04817c0de5652397fc8b56c3b3817",
+      "her/Screenshot_2026-12-12-07-57-45-62_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-13-06-33-19-60_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-13-09-29-47-88_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-21-56-57-13_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-21-57-01-99_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-00-42-27_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-00-53-20_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-00-58-57_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-01-02-77_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-02-07-58_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-02-09-65_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-02-20-56_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-03-27-93_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-03-30-11_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-22-22-03-31-89_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-24-13-52-53-72_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-24-13-53-14-76_be80aec1db9a2b53c9d399db0c602181",
+      "her/Screenshot_2026-12-24-13-53-17-09_be80aec1db9a2b53c9d399db0c602181",
+    ],
+  },
+
+  /* --- 10. closing page --- */
+  close: {
+    title: "Merry Christmas",
+    body:  "Thank you for being one of the best parts of my year.",
+    sign:  "— me 🎄",
+  },
+
+  /* --- the hidden letter (tap the envelope in the snow) --- */
+  letter: {
+    hint: "a letter for you",                 // little label under the envelope
+    to:   "Dear Esha,",                       // greeting at the top
+    // the letter itself — use \n for a new line, \n\n for a blank line between paragraphs
+    body: "This year, you became one of the best parts of my life. Thank you for every laugh, every late-night talk, and every small moment I got to share with you. You made the ordinary days feel like something, and I'm so grateful for all of it.\n\nThank you for being so patient with me, and for everything you give. I can't even describe how I feel when you do, and I truly notice how much effort you put into making things special.\n\nI notice how hardworking you are, and it amazes me. No matter what, always remember that I'm always here for you.\n\nThank you for being you, and for letting me be a part of your year. I hope this Christmas is as warm and lovely as you are. Here's to many more Christmases with you.",
+    sign: "From,\n— kyle",                     // sign-off (\n for a new line)
+  },
+
+  /* --- photos --- */
+  photos: {
+    folder: "photos",   // folder (next to this file) where your images live
+    count:  40,         // fallback count if "reel" below is empty (photo1..photoN)
+    // the side film strips cycle through these images (from the photos folder):
+    reel: [
+      "heartopia/film/photo2",
+      "heartopia/film/photo3",
+      "heartopia/film/photo4",
+      "heartopia/film/photo6",
+      "heartopia/film/photo7",
+      "heartopia/film/photo8",
+      "heartopia/film/photo10",
+      "heartopia/film/photo11",
+      "heartopia/film/photo15",
+      "heartopia/film/photo19",
+      "heartopia/film/photo20",
+      "heartopia/film/photo21",
+      "heartopia/film/photo25",
+      "heartopia/film/photo26",
+      "heartopia/film/photo27",
+      "heartopia/film/photo28",
+      "heartopia/film/photo30",
+      "heartopia/film/photo31",
+      "heartopia/film/photo33",
+      "heartopia/film/photo34",
+      "heartopia/film/photo35",
+      "heartopia/film/photo36",
+      "heartopia/film/photo37",
+      "heartopia/film/photo39",
+      "heartopia/film/photo40",
+    ],
+  },
+
+  /* --- animation / layout settings --- */
+  settings: {
+    reelSeconds: 240,   // how long one full loop of the film reel takes (bigger = slower)
+    railWidth:   168,   // width of the side film strips (pixels) — bigger = wider reels
+    flipSeconds: 1.7,   // how long a page takes to turn (bigger = slower)
+    snow:        true,  // set to false to turn the snow off
+  },
+
+  /* --- colors (change the hex codes to re-theme) --- */
+  theme: {
+    "--cream":     "#f8f0e1",   // page background (light)
+    "--cream2":    "#efe2cc",
+    "--paper":     "#fffaf1",   // photo mat / buttons
+    "--pine":      "#1f4d38",   // headings (deep green)
+    "--pine-soft": "#3c7a5c",
+    "--berry":     "#a62f3b",   // accents (red)
+    "--gold":      "#b7892f",   // small details
+    "--gold-light":"#d9b765",
+    "--ink":       "#2e3a30",   // body text
+    "--ink-soft":  "#5d6b5a",
+  },
+};
+</script>
+<script>
+/* ============================================================
+   APP LOGIC — you don't need to edit this.
+   Reads CONFIG (above) and builds the 3D flip-book.
+   ============================================================ */
+(function(){
+  "use strict";
+  var C = (typeof CONFIG !== 'undefined') ? CONFIG : (window.CONFIG || {});
+  var S = C.settings || {};
+  var EXTS = ['jpg','jpeg','png','webp','JPG','JPEG','PNG'];
+  var folder = (C.photos && C.photos.folder) || 'photos';
+  var count  = (C.photos && C.photos.count)  || 6;
+  // phones: lighter load so it stays as smooth as desktop
+  var isMobile = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || window.innerWidth < 820;
+  var reelCount = isMobile ? Math.min(count, 14) : count;   // fewer photos cycle on phones (saves image memory)
+
+  /* ---------- theme + settings ---------- */
+  if (C.theme) { for (var k in C.theme) { document.documentElement.style.setProperty(k, C.theme[k]); } }
+  if (S.reelSeconds) document.documentElement.style.setProperty('--reel', S.reelSeconds + 's');
+  if (S.railWidth)   document.documentElement.style.setProperty('--rail', S.railWidth + 'px');
+  var flipSec = S.flipSeconds || 0.95;
+  document.documentElement.style.setProperty('--flip', flipSec + 's');
+  var flipMs = flipSec * 1000;
+
+  /* ---------- fill text from config ---------- */
+  function set(id, val, asHTML){ var el=document.getElementById(id); if(!el||val==null)return; if(asHTML)el.innerHTML=val; else el.textContent=val; }
+  function g(o,key){ return o ? o[key] : undefined; }
+
+  set('coverEyebrow','Merry Christmas · ' + (C.year||''));
+  set('coverTitle', g(C.cover,'title'), true);
+  set('coverSubtitle', g(C.cover,'subtitle'));
+  set('coverMadeFor', g(C.cover,'madeFor'));
+  set('coverName', C.herName);
+  set('coverCue', g(C.cover,'cue'));
+  set('noteLabel', C.noteLabel); set('noteText', C.note);
+  set('hsKicker', g(C.howStarted,'kicker')); set('hsTag', g(C.howStarted,'tag')); set('hsCaption', g(C.howStarted,'caption'));
+  set('lmKicker', g(C.littleMoments,'kicker')); set('lmCaption', g(C.littleMoments,'caption'));
+  set('memLabel', C.memoryLabel); set('memText', C.memory);
+  set('favKicker', g(C.favorite,'kicker')); set('favTag', g(C.favorite,'tag')); set('favCaption', g(C.favorite,'caption'));
+  set('lovesTitle', g(C.loves,'title'));
+  var ul = document.getElementById('lovesList');
+  if (ul && C.loves && C.loves.items){ ul.innerHTML=''; C.loves.items.forEach(function(t){ var li=document.createElement('li'); li.textContent=t; ul.appendChild(li); }); }
+
+  // the little moments — build a mini gallery.
+  // Uses littleMoments.photos (a list of file names) if given, otherwise littleMoments.count with m1, m2 …
+  var lmGrid = document.getElementById('lmGrid');
+  if (lmGrid){
+    function addCell(name, label){
+      var cell = document.createElement('div'); cell.className='photo'; cell.setAttribute('data-photo', name);
+      var hh = document.createElement('span'); hh.className='hint'; hh.textContent = label; cell.appendChild(hh);
+      lmGrid.appendChild(cell);
+    }
+    var lmList = (C.littleMoments && C.littleMoments.photos);
+    if (lmList && lmList.length){
+      lmList.forEach(function(name){ addCell(name, name); });
+    } else {
+      var lmN = (C.littleMoments && C.littleMoments.count) || 6;
+      for (var m=1; m<=lmN; m++){ addCell('m'+m, 'm'+m); }
+    }
+  }
+
+  // the "her" spread (pages 8 & 9) — two mini galleries.
+  // Uses her.photos (a list of file names) split across the two pages, else her.count with her1, her2 …
+  function herCell(el, name){
+    if (!el) return;
+    var cell = document.createElement('div'); cell.className='photo'; cell.setAttribute('data-photo', name);
+    var hh = document.createElement('span'); hh.className='hint'; hh.textContent = name; cell.appendChild(hh);
+    el.appendChild(cell);
+  }
+  var herG1 = document.getElementById('herGrid'), herG2 = document.getElementById('herGrid2');
+  var herList = (C.her && C.her.photos);
+  if (herList && herList.length){
+    var herHalf = Math.ceil(herList.length / 2);
+    herList.forEach(function(name, i){ herCell(i < herHalf ? herG1 : herG2, name); });
+  } else {
+    var herPer = (C.her && C.her.count) || 9;
+    for (var hi=0; hi<herPer; hi++){ herCell(herG1, 'her'+(hi+1)); }
+    for (var hj=0; hj<herPer; hj++){ herCell(herG2, 'her'+(herPer+hj+1)); }
+  }
+  set('closeTitle', g(C.close,'title')); set('closeBody', g(C.close,'body')); set('closeSign', g(C.close,'sign'));
+  set('backCoverText', C.backCover);
+
+  /* ---------- photo loading ---------- */
+  function loadInto(el, name, i){
+    i = i || 0; if (i >= EXTS.length) return;
+    var url = folder + '/' + name + '.' + EXTS[i];
+    var img = new Image();
+    img.onload  = function(){ el.style.backgroundImage="url('"+url+"')"; el.classList.add('has-img'); };
+    img.onerror = function(){ loadInto(el, name, i+1); };
+    img.src = url;
+  }
+  document.querySelectorAll('[data-photo]').forEach(function(slot){ loadInto(slot, slot.getAttribute('data-photo'), 0); });
+
+  // side film reels — use photos.reel (a list of file names) if given, else photo1..count
+  var reelNames = (C.photos && C.photos.reel && C.photos.reel.length)
+      ? C.photos.reel.slice()
+      : (function(){ var a=[]; for(var rn=1; rn<=count; rn++) a.push('photo'+rn); return a; })();
+  if (isMobile) reelNames = reelNames.slice(0, Math.min(reelNames.length, 14));   // fewer on phones
+  document.querySelectorAll('.reel').forEach(function(reel){
+    var down = reel.classList.contains('down');
+    var order = reelNames.slice();
+    if(down) order.reverse();
+    function makeSet(){ var frag=document.createDocumentFragment();
+      order.forEach(function(name){ var f=document.createElement('div'); f.className='frame';
+        loadInto(f,name,0); frag.appendChild(f); }); return frag; }
+    reel.appendChild(makeSet()); reel.appendChild(makeSet());
+  });
+
+  /* ---------- the book ---------- */
+  var stage = document.querySelector('.stage');
+  var book  = document.getElementById('book');
+  var leaves = [].slice.call(book.querySelectorAll('.leaf'));
+  var N = leaves.length;            // 6
+  var maxFlipped = N - 1;           // 5 (last turn shows the back cover)
+  var flipped = 0;                  // how many leaves are turned
+  var side = 'R';                   // phone: which half is centered ('L'/'R')
+  var isPhone = false;
+  var pageW = 320, halfW = 160;
+  var busy = false;
+
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var counter = document.getElementById('counter');
+
+  /* ---------- thick-book page edges ---------- */
+  var stackR = book.querySelector('.textblock.right');
+  var stackL = book.querySelector('.textblock.left');
+  function edgeShadow(px, dir){
+    var step=1.3, n=Math.max(0, Math.round(px/step)), sx=(dir==='right'?1:-1), out=[], i;
+    for(i=1;i<=n;i++){ out.push((sx*i*step).toFixed(1)+'px '+(i*step).toFixed(1)+'px 0 '+((i%2)?'#fbf4e4':'#e7dabf')); }
+    out.push((sx*(n*step+1.6)).toFixed(1)+'px '+(n*step+1.6).toFixed(1)+'px 3px rgba(60,35,10,.4)');
+    return out.join(',');
+  }
+  function updateThickness(){
+    if(!stackR||!stackL) return;
+    var per=4;                              // page-edge thickness per leaf
+    var rightPx=(N-flipped)*per, leftPx=flipped*per;
+    if(rightPx>0.5){ stackR.style.boxShadow=edgeShadow(rightPx,'right'); stackR.classList.add('on'); } else { stackR.classList.remove('on'); }
+    if(leftPx>0.5){ stackL.style.boxShadow=edgeShadow(leftPx,'left'); stackL.classList.add('on'); } else { stackL.classList.remove('on'); }
+  }
+
+  function render(){
+    leaves.forEach(function(lf,i){
+      var turned = i < flipped;
+      lf.classList.toggle('flipped', turned);
+      lf.style.zIndex = turned ? (100 + i) : (N - i);
+    });
+    var off;
+    if (flipped === 0) off = -halfW;                       // centre the cover
+    else if (isPhone) off = (side === 'L') ? halfW : -halfW;
+    else off = 0;                                          // desktop: full spread
+    book.style.transform = 'translateX(' + off + 'px)';
+    counter.textContent = (flipped === 0) ? 'Cover' : (flipped + ' / ' + maxFlipped);
+    prevBtn.disabled = (flipped === 0);
+    nextBtn.disabled = (flipped === maxFlipped) && (!isPhone || side === 'R');
+    document.body.classList.toggle('book-open', flipped > 0);   // tuck the envelope behind the open book
+    updateThickness();
+  }
+
+  function setState(nf, ns){
+    var moving = null;
+    if (nf > flipped) moving = leaves[flipped];   // turning this leaf forward
+    else if (nf < flipped) moving = leaves[nf];   // un-turning this leaf
+    flipped = nf; side = ns; busy = true;
+    render();
+    if (moving) moving.style.zIndex = 300;        // keep the moving page on top
+    setTimeout(function(){ busy = false; render(); }, flipMs + 40);
+  }
+
+  function next(){
+    if (busy) return;
+    if (isPhone){
+      if (flipped === 0) setState(1, 'L');
+      else if (side === 'L') setState(flipped, 'R');
+      else if (flipped < maxFlipped) setState(flipped + 1, 'L');
+    } else {
+      if (flipped < maxFlipped) setState(flipped + 1, 'R');
+    }
+  }
+  function prev(){
+    if (busy) return;
+    if (isPhone){
+      if (flipped === 0) return;
+      if (side === 'R') setState(flipped, 'L');
+      else setState(flipped - 1, 'R');            // L -> previous spread's right page (or cover)
+    } else {
+      if (flipped > 0) setState(flipped - 1, 'R');
+    }
+  }
+
+  prevBtn.addEventListener('click', prev);
+  nextBtn.addEventListener('click', next);
+
+  // click the right half to advance, left half to go back (cover: always opens)
+  stage.addEventListener('click', function(e){
+    if (busy) return;
+    if (flipped === 0){ next(); return; }
+    if (e.clientX > window.innerWidth / 2) next(); else prev();
+  });
+
+  // keyboard
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape'){ if (photoOpen) closePhoto(); else if (letterOpen) closeLetter(); return; }
+    if (letterOpen || photoOpen) return;    // overlay open: don't turn pages
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft')  prev();
+  });
+
+  // swipe
+  var sx=0, sy=0;
+  stage.addEventListener('touchstart', function(e){ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    var dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if (Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)) { if (dx<0) next(); else prev(); }
+  }, {passive:true});
+
+  /* ---------- responsive sizing ---------- */
+  function layout(){
+    isPhone = window.innerWidth < 820;
+    if (!isPhone && flipped === 0) side = 'R';
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var availH = vh - 24 - 78;                 // top margin + nav
+    var railAllow = isPhone ? 8 : ((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--rail')) || 96) + 18);
+    var availW = vw - railAllow * 2;
+    var ratio = 0.72;                          // page width / height
+    var ph, pw;
+    if (isPhone){
+      pw = Math.min(availW * 0.96, availH * ratio);
+      ph = pw / ratio;
+      if (ph > availH){ ph = availH; pw = ph * ratio; }
+    } else {
+      ph = Math.min(availH, 600);
+      pw = ph * ratio;
+      if (pw * 2 > availW){ pw = availW / 2; ph = pw / ratio; }
+    }
+    pageW = Math.round(pw); halfW = pageW / 2;
+    document.documentElement.style.setProperty('--page-w', pageW + 'px');
+    document.documentElement.style.setProperty('--page-h', Math.round(ph) + 'px');
+    render();
+  }
+  window.addEventListener('resize', layout);
+
+  // first paint without the opening transition flashing
+  var book2 = book;
+  book2.style.transition = 'none';
+  layout();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ book2.style.transition = ''; }); });
+
+  /* ---------- snow ---------- */
+  var cv = document.getElementById('snow');
+  if (S.snow === false) { if (cv) cv.style.display='none'; }
+  else {
+    var ctx = cv.getContext('2d'), flakes=[];
+    var tints=['rgba(255,255,255,0.98)','rgba(226,236,255,0.95)','rgba(206,224,255,0.9)'];
+    var snowN = isMobile ? 34 : 58;      // fewer flakes on phones
+    var snowBlur = isMobile ? 0 : 4;     // canvas shadow-blur is the costly part on phones
+    function rs(){ cv.width=window.innerWidth; cv.height=window.innerHeight; }
+    rs(); window.addEventListener('resize', rs);
+    for (var f2=0; f2<snowN; f2++){ flakes.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2.6+1,sp:Math.random()*1+0.4,dr:Math.random()*0.6-0.3,c:tints[f2%tints.length]}); }
+    ctx.shadowColor='rgba(200,220,255,0.55)';
+    (function snow(){ ctx.clearRect(0,0,cv.width,cv.height); ctx.shadowBlur=snowBlur;
+      for (var i=0;i<flakes.length;i++){ var f=flakes[i]; ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,6.28); ctx.fillStyle=f.c; ctx.fill();
+        f.y+=f.sp; f.x+=f.dr; if(f.y>cv.height){f.y=-5;f.x=Math.random()*cv.width;} if(f.x>cv.width)f.x=0; if(f.x<0)f.x=cv.width; }
+      requestAnimationFrame(snow); })();
+  }
+
+  /* ---------- the letter ---------- */
+  var L = C.letter || {};
+  set('letterHint', L.hint);
+  set('letterTo', L.to);
+  set('letterBody', L.body);
+  set('letterSign', L.sign);
+
+  var overlay  = document.getElementById('letterOverlay');
+  var letterBtn = document.getElementById('letterBtn');
+  var letterClose = document.getElementById('letterClose');
+  var letterOpen = false;
+
+  function openLetter(e){
+    if (e){ e.stopPropagation(); e.preventDefault(); }
+    if (!overlay) return;
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden','false');
+    letterOpen = true;
+  }
+  function closeLetter(e){
+    if (e && e.stopPropagation) e.stopPropagation();
+    if (!overlay) return;
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden','true');
+    letterOpen = false;
+  }
+
+  if (letterBtn)   letterBtn.addEventListener('click', openLetter);
+  if (letterClose) letterClose.addEventListener('click', closeLetter);
+  if (overlay) overlay.addEventListener('click', function(e){
+    // tap the dim backdrop (not the paper) to close
+    if (e.target === overlay || e.target.classList.contains('letter-stage')) closeLetter(e);
+  });
+
+  /* ---------- fullscreen photo viewer ---------- */
+  var photoOverlay = document.getElementById('photoOverlay');
+  var photoFull    = document.getElementById('photoFull');
+  var photoCloseBtn= document.getElementById('photoClose');
+  var photoOpen = false;
+
+  function openPhoto(src){
+    if (!photoOverlay || !photoFull || !src) return;
+    photoFull.src = src;
+    photoOverlay.classList.add('open');
+    photoOverlay.setAttribute('aria-hidden','false');
+    photoOpen = true;
+  }
+  function closePhoto(){
+    if (!photoOverlay) return;
+    photoOverlay.classList.remove('open');
+    photoOverlay.setAttribute('aria-hidden','true');
+    photoOpen = false;
+  }
+
+  // click any photo in the book (that has an image) to open it full screen
+  book.addEventListener('click', function(e){
+    var ph = e.target.closest ? e.target.closest('.photo.has-img') : null;
+    if (!ph) return;
+    var bg = ph.style.backgroundImage;
+    var m  = bg && bg.match(/url\(["']?(.*?)["']?\)/);
+    if (!m) return;
+    e.stopPropagation();              // don't let the page turn
+    openPhoto(m[1]);
+  });
+
+  if (photoCloseBtn) photoCloseBtn.addEventListener('click', function(e){ e.stopPropagation(); closePhoto(); });
+  if (photoOverlay)  photoOverlay.addEventListener('click', closePhoto);   // tap anywhere to close
+})();
+</script>
+</body>
+</html>
